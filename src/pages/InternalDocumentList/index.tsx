@@ -216,7 +216,7 @@ const InternalDocumentList: FC = () => {
 
   const renderFileInfoColumn = useCallback((document: InternalDocument) => (
     <div className="text-sm text-gray-900">
-      <div className="mb-1">📁 {document.file_name}</div>
+      <div className="mb-1"><span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">attach_file</span>{document.file_name}</div>
       <div className="text-xs text-gray-500">{formatFileSize(document.file_size)}</div>
       <div className="text-xs text-gray-500">{document.file_type}</div>
     </div>

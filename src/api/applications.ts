@@ -23,9 +23,15 @@ export interface Application {
   user: ApplicationUser | null;
 }
 
+export type ApplicationStatusCounts = Partial<Record<'created' | 'contract' | 'paid', number>>;
+
 export interface ApplicationsResponse {
-  applications: Application[];
+  data: Application[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
   total: number;
+  counts: { document: ApplicationStatusCounts; course: ApplicationStatusCounts };
 }
 
 export const applicationsAPI = {
@@ -33,6 +39,8 @@ export const applicationsAPI = {
     payment_status?: string;
     type?: string;
     search?: string;
+    page?: number;
+    per_page?: number;
   }): Promise<ApplicationsResponse> {
     const token = localStorage.getItem('auth_token');
     if (!token) throw new Error('No token found');
@@ -50,6 +58,7 @@ export const applicationsAPI = {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
       },
     });
 

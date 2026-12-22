@@ -11,7 +11,8 @@ export interface ManagerHelp {
     title: string;
     slug: string;
     category_id: number;
-    description: string | null;
+    description?: string | null;
+    excerpt?: string;
     file_path: string | null;
     file_name: string | null;
     youtube_url: string | null;

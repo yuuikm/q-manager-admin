@@ -19,6 +19,7 @@ const Login: FC = () => {
   const dispatch = useAppDispatch();
   const { isAuthenticated, user, isLoading, error } = useAppSelector((state: any) => state.auth);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -51,127 +52,133 @@ const Login: FC = () => {
     },
   });
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-            Админ панель
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Войдите в систему управления
-          </p>
-        </div>
+  const fieldError = (name: 'email' | 'password') =>
+    formik.touched[name] && formik.errors[name] ? formik.errors[name] : null;
 
-        <div className="bg-white py-8 px-6 shadow-xl rounded-xl">
-          <form className="space-y-6" onSubmit={formik.handleSubmit}>
+  return (
+    <div className="grid min-h-screen bg-white lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden bg-brand-950 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -left-20 h-[28rem] w-[28rem] rounded-full bg-brand-500/20 blur-3xl" />
+        <div className="relative flex items-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-white">
+            <span className="material-symbols-outlined text-[22px]">verified</span>
+          </div>
+          <span className="text-lg font-bold tracking-tight text-white">Q-Manager</span>
+        </div>
+        <div className="relative max-w-md">
+          <h1 className="text-4xl font-bold leading-tight tracking-tight text-white">
+            Панель управления учебным центром
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-slate-300">
+            Курсы, база регламентов СМК, материалы для менеджеров, заявки и обращения клиентов в одном месте.
+          </p>
+          <div className="mt-8 grid grid-cols-3 gap-3">
+            {[
+              { icon: 'school', label: 'Курсы' },
+              { icon: 'description', label: 'Документы' },
+              { icon: 'assignment', label: 'Заявки' },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+                <span className="material-symbols-outlined text-brand-300">{item.icon}</span>
+                <p className="mt-2 text-sm font-semibold text-white">{item.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="relative text-xs text-slate-400">ТОО «ИнтерСерт Консалтинг ЦентрАзия»</p>
+      </div>
+
+      <div className="flex items-center justify-center px-4 py-12 sm:px-8">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-700 text-white">
+              <span className="material-symbols-outlined text-[20px]">verified</span>
+            </div>
+            <span className="text-lg font-bold tracking-tight text-gray-900">Q-Manager</span>
+          </div>
+
+          <h2 className="text-2xl font-bold tracking-tight text-gray-900">Вход в панель</h2>
+          <p className="mt-1.5 text-sm text-gray-500">Доступ только для администраторов системы</p>
+
+          <form className="mt-8 space-y-5" onSubmit={formik.handleSubmit} noValidate>
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email
-              </label>
-              <div className="mt-1">
+              <label htmlFor="email" className="admin-label">Email</label>
+              <div className="relative">
+                <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-gray-400">
+                  mail
+                </span>
                 <input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
-                  required
-                  className={`admin-input ${
-                    formik.touched.email && formik.errors.email
-                      ? 'border-red-500 focus:ring-red-500'
-                      : ''
-                  }`}
-                  placeholder="Введите ваш email"
+                  className={`admin-input pl-10 ${fieldError('email') ? '!border-red-400' : ''}`}
+                  placeholder="admin@q-manager.kz"
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   value={formik.values.email}
                 />
-                {formik.touched.email && formik.errors.email && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
-                    <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    {formik.errors.email}
-                  </p>
-                )}
               </div>
+              {fieldError('email') && (
+                <p className="mt-1.5 text-xs font-medium text-red-600">{fieldError('email')}</p>
+              )}
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Пароль
-              </label>
-              <div className="mt-1">
+              <label htmlFor="password" className="admin-label">Пароль</label>
+              <div className="relative">
+                <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-gray-400">
+                  lock
+                </span>
                 <input
                   id="password"
                   name="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
-                  required
-                  className={`admin-input ${
-                    formik.touched.password && formik.errors.password
-                      ? 'border-red-500 focus:ring-red-500'
-                      : ''
-                  }`}
-                  placeholder="Введите ваш пароль"
+                  className={`admin-input px-10 ${fieldError('password') ? '!border-red-400' : ''}`}
+                  placeholder="Введите пароль"
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   value={formik.values.password}
                 />
-                {formik.touched.password && formik.errors.password && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
-                    <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    {formik.errors.password}
-                  </p>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:text-gray-700"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {showPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
               </div>
+              {fieldError('password') && (
+                <p className="mt-1.5 text-xs font-medium text-red-600">{fieldError('password')}</p>
+              )}
             </div>
 
             {(error || submitError) && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <div className="flex">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-red-700">
-                      {error || submitError}
-                    </p>
-                  </div>
-                </div>
+              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+                <span className="material-symbols-outlined text-[18px]">error</span>
+                <span>{error || submitError}</span>
               </div>
             )}
 
-            <div>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="admin-button admin-button-primary w-full flex justify-center items-center"
-              >
-                {isLoading ? (
-                  <>
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Вход...
-                  </>
-                ) : (
-                  'Войти'
-                )}
-              </button>
-            </div>
+            <button type="submit" disabled={isLoading} className="admin-button admin-button-primary w-full py-2.5">
+              {isLoading ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  Вход...
+                </>
+              ) : (
+                <>
+                  Войти
+                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </>
+              )}
+            </button>
           </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
-              Только для администраторов системы
-            </p>
-          </div>
         </div>
       </div>
     </div>

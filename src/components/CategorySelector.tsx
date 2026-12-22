@@ -182,7 +182,7 @@ const CategorySelector = ({
                     value={newCategory.icon}
                     onChange={(e) => setNewCategory({ ...newCategory, icon: e.target.value })}
                     className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    placeholder="📁"
+                    placeholder="folder"
                   />
                 </div>
               </div>

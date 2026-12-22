@@ -60,8 +60,8 @@ export const FaqList: React.FC = () => {
   const loadUserQuestions = useCallback(async () => {
     try {
       setLoadingUserQuestions(true);
-      const data = await leadsAPI.getLeads();
-      setUserQuestions(data);
+      const response = await leadsAPI.getLeads({ type: 'question', per_page: 50 });
+      setUserQuestions(response.data);
     } catch (err) {
       console.error('Failed to load user questions:', err);
     } finally {
@@ -134,7 +134,7 @@ export const FaqList: React.FC = () => {
     setEditingFaq(null);
     setSourceLeadId(lead.id);
     setModalForm({
-      question: lead.question,
+      question: lead.question || '',
       answer: '',
       parent_id: null,
       sort_order: 0,
@@ -299,7 +299,7 @@ export const FaqList: React.FC = () => {
       if (search.trim()) {
         const sq = search.toLowerCase();
         return (
-          q.question.toLowerCase().includes(sq) ||
+          (q.question || '').toLowerCase().includes(sq) ||
           q.phone.toLowerCase().includes(sq) ||
           (q.email && q.email.toLowerCase().includes(sq))
         );
@@ -326,7 +326,7 @@ export const FaqList: React.FC = () => {
         >
           {!isRoot && (
             <div className="absolute -left-4 top-6 text-gray-300 font-mono text-sm select-none">
-              ↳
+              <span className="material-symbols-outlined text-[16px] text-gray-400">subdirectory_arrow_right</span>
             </div>
           )}
 
@@ -408,7 +408,7 @@ export const FaqList: React.FC = () => {
               className="p-1.5 px-2 rounded-lg text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
               title="Редактировать вопрос и ответ"
             >
-              ✏️
+              <span className="material-symbols-outlined text-[18px]">edit</span>
             </button>
 
             <button
@@ -417,7 +417,7 @@ export const FaqList: React.FC = () => {
               className="p-1.5 px-2 rounded-lg text-xs font-medium bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
               title="Удалить вопрос"
             >
-              🗑️
+              <span className="material-symbols-outlined text-[18px]">delete</span>
             </button>
           </div>
         </div>
@@ -432,12 +432,12 @@ export const FaqList: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-2xl">💬</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><span className="material-symbols-outlined text-[22px]">forum</span></span>
             <h1 className="text-2xl font-bold text-gray-900">Вопросы и ответы (FAQ)</h1>
           </div>
           <p className="text-sm text-gray-500 mt-1">
@@ -463,7 +463,7 @@ export const FaqList: React.FC = () => {
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
         >
-          <span>🌿 База знаний (Дерево веток)</span>
+          <span className="inline-flex items-center gap-1.5"><span className="material-symbols-outlined text-[18px]">account_tree</span>База знаний</span>
           <span
             className={`text-xs px-2 py-0.5 rounded-full ${
               mainTab === 'knowledge_base' ? 'bg-white/25 text-white' : 'bg-gray-200 text-gray-700'
@@ -482,7 +482,7 @@ export const FaqList: React.FC = () => {
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
         >
-          <span>📥 Вопросы пользователей</span>
+          <span className="inline-flex items-center gap-1.5"><span className="material-symbols-outlined text-[18px]">inbox</span>Вопросы пользователей</span>
           {unansweredCount > 0 ? (
             <span className="text-xs px-2 py-0.5 rounded-full bg-rose-500 text-white font-bold animate-pulse">
               {unansweredCount} новых
@@ -513,13 +513,13 @@ export const FaqList: React.FC = () => {
             }
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           />
-          <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
+          <span className="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-gray-400">search</span>
           {search && (
             <button
               onClick={() => setSearch('')}
               className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 text-xs"
             >
-              ✕
+              <span className="material-symbols-outlined text-[18px]">close</span>
             </button>
           )}
         </div>
@@ -555,7 +555,7 @@ export const FaqList: React.FC = () => {
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
-                🌿 Дерево веток
+                <span className="material-symbols-outlined text-[16px]">account_tree</span> Дерево
               </button>
               <button
                 type="button"
@@ -566,7 +566,7 @@ export const FaqList: React.FC = () => {
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
-                📋 Таблица
+                <span className="material-symbols-outlined text-[16px]">table_rows</span> Таблица
               </button>
             </div>
           </div>
@@ -615,7 +615,7 @@ export const FaqList: React.FC = () => {
             </div>
           ) : filteredTree.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center shadow-sm">
-              <span className="text-4xl block mb-2">💬</span>
+              <span className="material-symbols-outlined mb-2 block text-4xl text-gray-300">forum</span>
               <h3 className="text-lg font-semibold text-gray-800">Вопросов пока нет</h3>
               <p className="text-gray-500 text-sm mt-1 max-w-md mx-auto">
                 {search
@@ -655,7 +655,7 @@ export const FaqList: React.FC = () => {
                         <td className="px-4 py-3 text-gray-600 text-xs">
                           {item.parent ? (
                             <span className="inline-flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded text-gray-700">
-                              ↳ {item.parent.question}
+                              <span className="material-symbols-outlined text-[14px]">subdirectory_arrow_right</span> {item.parent.question}
                             </span>
                           ) : (
                             <span className="text-blue-600 font-medium">Корневой вопрос</span>
@@ -696,7 +696,7 @@ export const FaqList: React.FC = () => {
                               className="px-2 py-1 text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 rounded cursor-pointer"
                               title="Редактировать"
                             >
-                              ✏️
+                              <span className="material-symbols-outlined text-[18px]">edit</span>
                             </button>
                             <button
                               type="button"
@@ -704,7 +704,7 @@ export const FaqList: React.FC = () => {
                               className="px-2 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 rounded cursor-pointer"
                               title="Удалить"
                             >
-                              🗑️
+                              <span className="material-symbols-outlined text-[18px]">delete</span>
                             </button>
                           </div>
                         </td>
@@ -728,7 +728,7 @@ export const FaqList: React.FC = () => {
             </div>
           ) : filteredUserQuestions.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center shadow-sm">
-              <span className="text-4xl block mb-2">📥</span>
+              <span className="material-symbols-outlined mb-2 block text-4xl text-gray-300">inbox</span>
               <h3 className="text-lg font-semibold text-gray-800">
                 {userQuestionFilter === 'unanswered'
                   ? 'Нет неотвеченных вопросов'
@@ -767,14 +767,14 @@ export const FaqList: React.FC = () => {
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="font-semibold text-gray-900">
                             <a href={`tel:${uq.phone}`} className="hover:text-blue-600 flex items-center gap-1">
-                              <span>📞</span>
+                              <span className="material-symbols-outlined text-[15px]">call</span>
                               <span>{uq.phone}</span>
                             </a>
                           </div>
                           {uq.email && (
                             <div className="text-xs text-gray-500 mt-0.5">
                               <a href={`mailto:${uq.email}`} className="hover:underline flex items-center gap-1">
-                                <span>✉️</span>
+                                <span className="material-symbols-outlined text-[15px]">mail</span>
                                 <span>{uq.email}</span>
                               </a>
                             </div>
@@ -790,12 +790,12 @@ export const FaqList: React.FC = () => {
                         <td className="px-4 py-3 text-center whitespace-nowrap">
                           {uq.is_faq_added ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                              <span>✓</span>
+                              <span className="material-symbols-outlined text-[15px]">check</span>
                               <span>Опубликован в FAQ</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                              <span>⏳</span>
+                              <span className="material-symbols-outlined text-[14px]">schedule</span>
                               <span>Ожидает ответа</span>
                             </span>
                           )}
@@ -807,7 +807,7 @@ export const FaqList: React.FC = () => {
                             onClick={() => openAnswerUserQuestionModal(uq)}
                             className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <span>✍️</span>
+                            <span className="material-symbols-outlined text-[16px]">edit_note</span>
                             <span>{uq.is_faq_added ? 'Обновить в FAQ' : 'Ответить и в FAQ'}</span>
                           </button>
                         </td>
@@ -838,7 +838,7 @@ export const FaqList: React.FC = () => {
                 onClick={() => setIsModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600 text-lg cursor-pointer p-1"
               >
-                ✕
+                <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
@@ -864,7 +864,7 @@ export const FaqList: React.FC = () => {
                   }
                   className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                 >
-                  <option value="">🏠 Корневой вопрос (Главная ветка)</option>
+                  <option value="">Корневой вопрос (главная ветка)</option>
                   {parentSelectOptions
                     .filter(opt => !editingFaq || opt.id !== editingFaq.id)
                     .map(opt => (

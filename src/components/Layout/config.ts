@@ -1,89 +1,125 @@
-import {LINKS} from '@/constants/routes';
+import { LINKS } from '@/constants/routes';
 
 export interface LayoutMenuItem {
-    path: string;
-    label: string;
-    icon: string;
-    isActive?: (pathname: string) => boolean;
+  path: string;
+  label: string;
+  icon: string;
+  isActive?: (pathname: string) => boolean;
 }
 
-export const layoutMenuItems: LayoutMenuItem[] = [
-    {
+export interface LayoutMenuGroup {
+  id: string;
+  label: string;
+  items: LayoutMenuItem[];
+}
+
+const startsWith = (link: string) => (pathname: string) => pathname.startsWith(link);
+
+export const layoutMenuGroups: LayoutMenuGroup[] = [
+  {
+    id: 'overview',
+    label: 'Обзор',
+    items: [
+      {
         path: LINKS.dashboardLink,
-        label: 'Дешборд',
-        icon: '📊',
+        label: 'Дашборд',
+        icon: 'space_dashboard',
         isActive: (pathname: string) => pathname === LINKS.dashboardLink,
-    },
-    {
+      },
+    ],
+  },
+  {
+    id: 'content',
+    label: 'Контент',
+    items: [
+      {
         path: LINKS.documentsLink,
         label: 'Платная документация',
-        icon: '📄',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.documentsLink),
-    },
-    {
-        path: LINKS.newsLink,
-        label: 'Новости',
-        icon: '📰',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.newsLink),
-    },
-    {
+        icon: 'description',
+        isActive: startsWith(LINKS.documentsLink),
+      },
+      {
         path: LINKS.coursesLink,
-        label: 'Курсы / Семинары',
-        icon: '🎓',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.coursesLink),
-    },
-    {
+        label: 'Курсы и семинары',
+        icon: 'school',
+        isActive: startsWith(LINKS.coursesLink),
+      },
+      {
         path: LINKS.testsLink,
         label: 'Тестирование',
-        icon: '📝',
+        icon: 'quiz',
         isActive: (pathname: string) => pathname === LINKS.testsLink,
-    },
-    {
+      },
+      {
         path: LINKS.managerHelpLink,
-        label: 'Помощь менеджеру',
-        icon: '💡',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.managerHelpLink),
-    },
-    {
-        path: LINKS.internalDocumentsLink,
-        label: 'Внутренние документы',
-        icon: '📋',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.internalDocumentsLink),
-    },
-    {
+        label: 'В помощь менеджеру',
+        icon: 'checklist',
+        isActive: startsWith(LINKS.managerHelpLink),
+      },
+      {
+        path: LINKS.newsLink,
+        label: 'Новости',
+        icon: 'newspaper',
+        isActive: startsWith(LINKS.newsLink),
+      },
+      {
         path: LINKS.sliderLink,
         label: 'Слайдер',
-        icon: '🖼️',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.sliderLink),
-    },
-    {
-        path: LINKS.usersLink,
-        label: 'Пользователи',
-        icon: '👥',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.usersLink),
-    },
-    {
-        path: LINKS.mediaFilesLink,
-        label: 'Медиафайлы',
-        icon: '🗂️',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.mediaFilesLink),
-    },
-    {
+        icon: 'view_carousel',
+        isActive: startsWith(LINKS.sliderLink),
+      },
+    ],
+  },
+  {
+    id: 'clients',
+    label: 'Работа с клиентами',
+    items: [
+      {
         path: LINKS.applicationsLink,
         label: 'Заявки',
-        icon: '📝',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.applicationsLink),
-    },
-    {
+        icon: 'assignment',
+        isActive: startsWith(LINKS.applicationsLink),
+      },
+      {
         path: LINKS.leadsLink,
         label: 'Лиды',
-        icon: '🎯',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.leadsLink),
-    },
-    {
+        icon: 'contact_phone',
+        isActive: startsWith(LINKS.leadsLink),
+      },
+      {
         path: LINKS.faqsLink,
         label: 'Вопросы и ответы',
-        icon: '💬',
-        isActive: (pathname: string) => pathname.startsWith(LINKS.faqsLink),
-    },
+        icon: 'forum',
+        isActive: startsWith(LINKS.faqsLink),
+      },
+    ],
+  },
+  {
+    id: 'system',
+    label: 'Система',
+    items: [
+      {
+        path: LINKS.usersLink,
+        label: 'Пользователи',
+        icon: 'group',
+        isActive: startsWith(LINKS.usersLink),
+      },
+      {
+        path: LINKS.internalDocumentsLink,
+        label: 'Внутренние документы',
+        icon: 'folder_shared',
+        isActive: startsWith(LINKS.internalDocumentsLink),
+      },
+      {
+        path: LINKS.mediaFilesLink,
+        label: 'Медиафайлы',
+        icon: 'perm_media',
+        isActive: startsWith(LINKS.mediaFilesLink),
+      },
+    ],
+  },
 ];
+
+export const layoutMenuItems: LayoutMenuItem[] = layoutMenuGroups.flatMap((group) => group.items);
+
+export const SITE_URL = 'https://q-manager.kz';

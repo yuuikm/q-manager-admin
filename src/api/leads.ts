@@ -1,11 +1,16 @@
 import { ADMIN_ENDPOINTS } from '@/constants/endpoints';
 
+export type LeadType = 'request' | 'question';
+
 export interface Lead {
   id: number;
   name: string | null;
   phone: string;
   email: string | null;
-  question: string;
+  question: string | null;
+  type: LeadType;
+  context: string | null;
+  consent_at: string | null;
   source: string;
   status: 'new' | 'in_progress' | 'contacted' | 'closed';
   is_faq_added: boolean;
@@ -20,9 +25,24 @@ export interface Lead {
 }
 
 export interface LeadsFilterParams {
+  type?: LeadType;
   status?: string;
+  source?: string;
   search?: string;
   is_faq_added?: boolean | string;
+  page?: number;
+  per_page?: number;
+}
+
+export type LeadStatusCounts = Partial<Record<'all' | Lead['status'], number>>;
+
+export interface LeadsPage {
+  data: Lead[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  counts: Partial<Record<LeadType, LeadStatusCounts>>;
 }
 
 const getHeaders = () => {
@@ -35,15 +55,11 @@ const getHeaders = () => {
 };
 
 export const leadsAPI = {
-  async getLeads(params?: LeadsFilterParams): Promise<Lead[]> {
+  async getLeads(params: LeadsFilterParams = {}): Promise<LeadsPage> {
     const url = new URL(ADMIN_ENDPOINTS.LEADS);
-    if (params) {
-      if (params.status) url.searchParams.append('status', params.status);
-      if (params.search) url.searchParams.append('search', params.search);
-      if (params.is_faq_added !== undefined) {
-        url.searchParams.append('is_faq_added', String(params.is_faq_added));
-      }
-    }
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') url.searchParams.append(key, String(value));
+    });
 
     const response = await fetch(url.toString(), {
       headers: getHeaders(),

@@ -45,6 +45,8 @@ interface Course {
 }
 
 import { adminAPI } from '@/api/admin';
+import { fetchFullRecord } from '@/utils/fetchFullRecord';
+
 
 const CourseList: FC = () => {
   const navigate = useNavigate();
@@ -228,12 +230,12 @@ const CourseList: FC = () => {
     }
   }, [token, navigate]);
 
-  const handleEditCourseAction = useCallback((course: Course) => {
-    // Navigate to upload page with course data for editing
+  const handleEditCourseAction = useCallback(async (course: Course) => {
+    const courseData = await fetchFullRecord(`${ADMIN_ENDPOINTS.COURSES}/${course.id}`, course);
     navigate(LINKS.coursesUploadLink, {
       state: {
         editMode: true,
-        courseData: course
+        courseData
       }
     });
   }, [navigate]);
@@ -283,7 +285,7 @@ const CourseList: FC = () => {
           {course.description}
         </div>
         <div className="text-xs text-gray-400 mt-1">
-          👁️ {course.views_count} просмотров • от{" "}
+          <span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">visibility</span>{course.views_count} просмотров · от{" "}
           {course.author.first_name} {course.author.last_name}
         </div>
       </div>

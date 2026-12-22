@@ -109,15 +109,15 @@ const SearchableSelect = <V extends Record<string, any>>({
         onChange={(e) => handleSearch(e.target.value)}
         onFocus={onToggleDropdown}
         placeholder={field.placeholder}
-        className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${field.className || ''}`}
+        className={`w-full border px-3 py-2.5 ${field.className || ''}`}
       />
       {showDropdown && (
-        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+        <div className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
           {options.map((option) => (
             <div
               key={option.value}
               onClick={() => handleSelect(option)}
-              className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+              className="cursor-pointer px-3 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700"
             >
               {option.label}
             </div>
@@ -195,9 +195,9 @@ const FormController = <V extends Record<string, any>>({
       return field.customRender(field, formik);
     }
 
-    const baseClasses = `w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${field.className || ''}`;
+    const baseClasses = `w-full border px-3 py-2.5 ${field.className || ''}`;
     const errorClasses = formik.errors[field.name] && formik.touched[field.name]
-      ? 'border-red-500'
+      ? '!border-red-400'
       : '';
 
     switch (field.type) {
@@ -274,17 +274,15 @@ const FormController = <V extends Record<string, any>>({
 
       case 'checkbox':
         return (
-          <div className="flex items-center">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-3">
             <Field
               type="checkbox"
               name={field.name}
               disabled={field.disabled}
-              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              className="h-4 w-4 rounded border-gray-300"
             />
-            <label className="ml-2 block text-sm text-gray-900">
-              {field.label}
-            </label>
-          </div>
+            <span className="text-sm font-medium text-gray-800">{field.label}</span>
+          </label>
         );
 
       case 'file':
@@ -300,10 +298,11 @@ const FormController = <V extends Record<string, any>>({
                 const file = event.currentTarget.files?.[0] || null;
                 formik.setFieldValue(field.name, file);
               }}
-              className={`${baseClasses} ${errorClasses}`}
+              className={`w-full rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-3 ${errorClasses}`}
             />
             {formik.values.currentFileName && (
-              <p className="mt-2 text-sm text-gray-600">
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-gray-600">
+                <span className="material-symbols-outlined text-[16px] text-gray-400">attach_file</span>
                 Текущий файл: <span className="font-medium">{formik.values.currentFileName}</span>
               </p>
             )}
@@ -324,12 +323,10 @@ const FormController = <V extends Record<string, any>>({
   };
 
   return (
-    <div className={`admin-card ${className}`}>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-        {description && (
-          <p className="text-gray-600 mt-1">{description}</p>
-        )}
+    <div className={`overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs ${className}`}>
+      <div className="border-b border-gray-200 px-6 py-5">
+        <h2 className="text-xl font-bold tracking-tight text-gray-900">{title}</h2>
+        {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
       </div>
 
       <Formik
@@ -338,7 +335,8 @@ const FormController = <V extends Record<string, any>>({
         onSubmit={onSubmit}
       >
         {(formik) => (
-          <Form className="space-y-6">
+          <Form>
+            <div className="space-y-5 px-6 py-6">
             {fields.map((field) => {
               // Skip rendering if field doesn't meet conditional requirements
               if (!shouldShowField(field, formik)) {
@@ -348,7 +346,7 @@ const FormController = <V extends Record<string, any>>({
               return (
                 <div key={field.name}>
                   {field.type !== 'checkbox' && (
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="admin-label">
                       {field.label}
                       {field.required && <span className="text-red-500 ml-1">*</span>}
                     </label>
@@ -359,18 +357,19 @@ const FormController = <V extends Record<string, any>>({
                   <ErrorMessage
                     name={field.name}
                     component="div"
-                    className="text-red-500 text-sm mt-1"
+                    className="mt-1.5 text-xs font-medium text-red-600"
                   />
                 </div>
               );
             })}
 
-            <div className="flex justify-end space-x-3 pt-4">
+            </div>
+            <div className="flex justify-end gap-2 border-t border-gray-200 bg-gray-50/70 px-6 py-4">
               {onCancel && (
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="admin-button admin-button-secondary cursor-pointer"
+                  className="admin-button admin-button-secondary"
                   disabled={loading}
                 >
                   {cancelButtonText}
@@ -379,13 +378,7 @@ const FormController = <V extends Record<string, any>>({
               <button
                 type="submit"
                 disabled={loading || !formik.isValid}
-                className="admin-button admin-button-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => {
-                  if (!formik.isValid) {
-                    console.log('Button clicked - Form is invalid. Errors:', formik.errors);
-                    console.log('Current values:', formik.values);
-                  }
-                }}
+                className="admin-button admin-button-primary"
               >
                 {loading ? 'Загрузка...' : submitButtonText}
               </button>

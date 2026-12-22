@@ -155,7 +155,7 @@ const DocumentCategories = () => {
               onClick={() => navigate(LINKS.documentsLink)}
               className="admin-button admin-button-secondary cursor-pointer"
             >
-              ← Назад к документам
+              <span className="material-symbols-outlined text-[18px]">arrow_back</span>Назад к документам
             </button>
             <button
               onClick={openModal}

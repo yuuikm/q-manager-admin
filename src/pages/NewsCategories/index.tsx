@@ -169,7 +169,7 @@ const NewsCategories = () => {
               onClick={() => navigate(LINKS.newsLink)}
               className="admin-button admin-button-secondary cursor-pointer"
             >
-              ← Назад к новостям
+              <span className="material-symbols-outlined text-[18px]">arrow_back</span>Назад к новостям
             </button>
             <button
               onClick={openModal}

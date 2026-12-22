@@ -34,7 +34,6 @@ import Applications from "pages/Applications";
 import Leads from "pages/Leads";
 import FaqList from "pages/FaqList";
 import RouteWrapper from "components/RouteWrapper";
-import "./App.css";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { LINKS } from '@/constants/routes';
 
@@ -75,10 +74,14 @@ function AppContent() {
   // Show loading only during initial authentication check
   if (!authChecked || (isLoading && localStorage.getItem("auth_token"))) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Загрузка...</p>
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm shadow-brand-700/30">
+            <span className="material-symbols-outlined">verified</span>
+          </div>
+          <div className="h-1 w-32 overflow-hidden rounded-full bg-gray-200">
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-brand-600" />
+          </div>
         </div>
       </div>
     );

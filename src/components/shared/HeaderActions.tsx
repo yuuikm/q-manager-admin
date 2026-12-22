@@ -13,19 +13,17 @@ const HeaderActions: React.FC<HeaderActionsProps> = ({
   onCategories,
   uploadLabel,
   categoriesLabel,
-}) => {
-  return (
-    <>
-      <Button onClick={onUpload} variant="primary">
-        {uploadLabel}
+}) => (
+  <>
+    {onCategories && categoriesLabel && (
+      <Button onClick={onCategories} variant="secondary" icon="category">
+        {categoriesLabel}
       </Button>
-      {onCategories && categoriesLabel && (
-        <Button onClick={onCategories} variant="secondary">
-          {categoriesLabel}
-        </Button>
-      )}
-    </>
-  );
-};
+    )}
+    <Button onClick={onUpload} variant="primary" icon="add">
+      {uploadLabel}
+    </Button>
+  </>
+);
 
 export default HeaderActions;

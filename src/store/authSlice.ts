@@ -53,6 +53,14 @@ const authSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
+    logout: (state) => {
+      localStorage.removeItem('auth_token');
+      state.user = null;
+      state.token = null;
+      state.isAuthenticated = false;
+      state.isLoading = false;
+      state.error = null;
+    },
     checkAuth: (state) => {
       const token = localStorage.getItem('auth_token');
       if (token) {
@@ -103,5 +111,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearError, checkAuth } = authSlice.actions;
+export const { clearError, checkAuth, logout } = authSlice.actions;
 export default authSlice.reducer;

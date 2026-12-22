@@ -7,6 +7,7 @@ import { newsColumns, newsActions, formatDate } from './config';
 import Actions from '@/components/shared/Actions';
 import { LINKS } from '@/constants/routes';
 import { ADMIN_ENDPOINTS } from '@/constants/endpoints';
+import { fetchFullRecord } from '@/utils/fetchFullRecord';
 
 interface News {
   id: number;
@@ -207,11 +208,12 @@ const NewsList: FC = () => {
     }
   }, [token, navigate]);
 
-  const handleEditNewsAction = useCallback((newsItem: News) => {
+  const handleEditNewsAction = useCallback(async (newsItem: News) => {
+    const newsData = await fetchFullRecord(`${ADMIN_ENDPOINTS.NEWS}/${newsItem.id}`, newsItem);
     navigate(LINKS.newsUploadLink, {
       state: {
         editMode: true,
-        newsData: newsItem
+        newsData
       }
     });
   }, [navigate]);
@@ -284,10 +286,10 @@ const NewsList: FC = () => {
   const renderStatisticsColumn = useCallback((newsItem: News) => (
     <div className="space-y-1">
       <div className="text-sm text-gray-900">
-        👁️ {newsItem.views_count} просмотров
+        <span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">visibility</span>{newsItem.views_count} просмотров
       </div>
       <div className="text-sm text-gray-500">
-        ❤️ {newsItem.likes_count} • 💬 {newsItem.comments_count}
+        <span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">favorite</span>{newsItem.likes_count} <span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">chat_bubble</span>{newsItem.comments_count}
       </div>
     </div>
   ), []);

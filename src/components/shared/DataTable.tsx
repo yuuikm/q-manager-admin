@@ -1,5 +1,6 @@
 import { ReactNode, useState, useEffect, useRef } from "react";
 import Button from "./Button";
+import TablePagination from "./TablePagination";
 
 export interface TableColumn<T = unknown> {
   key: string;
@@ -17,12 +18,8 @@ export interface TableAction<T = unknown> {
   variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'success';
 }
 
-export interface PaginationData {
-  current_page: number;
-  last_page: number;
-  total: number;
-  per_page: number;
-}
+export type { PaginationData } from "./TablePagination";
+import type { PaginationData } from "./TablePagination";
 
 export interface DataTableProps<T = unknown> {
   title: string;
@@ -36,18 +33,24 @@ export interface DataTableProps<T = unknown> {
   emptyDescription?: string;
   totalCount?: number;
   headerActions?: ReactNode;
-
-  // Pagination
   pagination?: PaginationData;
   onPageChange?: (page: number) => void;
-
-  // Filtering
   onSearch?: (value: string) => void;
   onFilterChange?: (filters: Record<string, string | number | boolean | null | undefined>) => void;
   initialSearchValue?: string;
   showFilters?: boolean;
   authors?: { id: number; name: string }[];
 }
+
+const actionVariantClasses = {
+  primary: 'text-gray-500 hover:text-brand-700 hover:bg-brand-50',
+  secondary: 'text-gray-500 hover:text-gray-900 hover:bg-gray-100',
+  danger: 'text-gray-500 hover:text-red-600 hover:bg-red-50',
+  warning: 'text-gray-500 hover:text-amber-700 hover:bg-amber-50',
+  success: 'text-gray-500 hover:text-emerald-700 hover:bg-emerald-50',
+};
+
+const isMaterialIconName = (icon: string) => /^[a-z_0-9]+$/.test(icon);
 
 const DataTable = <T extends { id?: string | number | null | undefined }>({
   title,
@@ -69,46 +72,41 @@ const DataTable = <T extends { id?: string | number | null | undefined }>({
   authors = [],
   initialSearchValue = "",
 }: DataTableProps<T>) => {
-  // Safe data handling
   const safeData = Array.isArray(data) ? data : [];
 
   const [searchValue, setSearchValue] = useState(initialSearchValue);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [authorId, setAuthorId] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const isFirstRender = useRef(true);
   const prevSearchRef = useRef(initialSearchValue);
 
-  // Sync internal search value with prop if it changes externally
   useEffect(() => {
-    if (initialSearchValue !== searchValue) {
+    if (initialSearchValue !== prevSearchRef.current) {
       setSearchValue(initialSearchValue);
       prevSearchRef.current = initialSearchValue;
     }
-  }, [initialSearchValue, searchValue]);
+  }, [initialSearchValue]);
 
-  // Debounced search
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
-
-    // Only trigger if searchValue is different from what we last notified the parent about
     if (searchValue === prevSearchRef.current) {
       return;
     }
-
     const timer = setTimeout(() => {
       prevSearchRef.current = searchValue;
       onSearch?.(searchValue);
     }, 500);
-
     return () => clearTimeout(timer);
   }, [searchValue, onSearch]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    prevSearchRef.current = searchValue;
     onSearch?.(searchValue);
   };
 
@@ -125,6 +123,7 @@ const DataTable = <T extends { id?: string | number | null | undefined }>({
     setStartDate("");
     setEndDate("");
     setAuthorId("");
+    prevSearchRef.current = "";
     onSearch?.("");
     onFilterChange?.({
       start_date: "",
@@ -133,167 +132,189 @@ const DataTable = <T extends { id?: string | number | null | undefined }>({
     });
   };
 
-  if (error) {
-    return (
-      <div className="admin-card">
-        <div className="text-center py-8">
-          <p className="text-red-600 text-lg">{error}</p>
-        </div>
-      </div>
-    );
-  }
-
-  const getActionVariantClasses = (variant: string = 'primary') => {
-    const variants = {
-      primary: 'text-blue-600 hover:text-blue-900 hover:bg-blue-50',
-      secondary: 'text-gray-600 hover:text-gray-900 hover:bg-gray-50',
-      danger: 'text-red-600 hover:text-red-900 hover:bg-red-50',
-      warning: 'text-orange-600 hover:text-orange-900 hover:bg-orange-50',
-      success: 'text-green-600 hover:text-green-900 hover:bg-green-50',
-    };
-    return variants[variant as keyof typeof variants] || variants.primary;
-  };
+  const hasActiveFilters = Boolean(startDate || endDate || authorId);
+  const total = totalCount ?? pagination?.total;
 
   return (
-    <div className="space-y-6">
-      <div className="admin-card">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-            <p className="text-gray-600 mt-1">{description}</p>
-          </div>
-          <div className="flex space-x-3">
-            {totalCount !== undefined && (
-              <div className="text-sm text-gray-600 flex items-center">
-                Всего: {totalCount} элементов
-              </div>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-2xl font-bold tracking-tight text-gray-900">{title}</h2>
+            {total !== undefined && (
+              <span className="admin-badge bg-gray-100 text-gray-600">{total}</span>
             )}
-            {headerActions}
           </div>
+          <p className="mt-1 text-sm text-gray-500">{description}</p>
         </div>
+        {headerActions && <div className="flex flex-wrap items-center gap-2">{headerActions}</div>}
+      </div>
 
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs">
         {showFilters && (
-          <div className="bg-gray-50 p-4 rounded-lg mb-6 space-y-4">
-            <div className="flex flex-wrap gap-4 items-end">
-              <form onSubmit={handleSearchSubmit} className="flex-1 min-w-[200px]">
-                <label className="block text-xs font-medium text-gray-700 mb-1">Поиск</label>
-                <div className="flex space-x-2">
-                  <input
-                    type="text"
-                    value={searchValue}
-                    onChange={(e) => setSearchValue(e.target.value)}
-                    placeholder="Поиск по названию..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <Button type="submit">Найти</Button>
-                </div>
+          <div className="border-b border-gray-200 p-4">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center">
+              <form onSubmit={handleSearchSubmit} className="relative flex-1">
+                <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-gray-400">
+                  search
+                </span>
+                <input
+                  type="text"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  placeholder="Поиск по названию"
+                  className="w-full border py-2.5 pl-10 pr-3"
+                />
               </form>
-
-              <div className="w-40">
-                <label className="block text-xs font-medium text-gray-700 mb-1">C даты</label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div className="w-40">
-                <label className="block text-xs font-medium text-gray-700 mb-1">По дату</label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div className="w-48">
-                <label className="block text-xs font-medium text-gray-700 mb-1">Автор</label>
-                <select
-                  value={authorId}
-                  onChange={(e) => setAuthorId(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  icon="tune"
+                  onClick={() => setShowAdvanced((open) => !open)}
+                  className={showAdvanced || hasActiveFilters ? '!border-brand-200 !bg-brand-50 !text-brand-700' : ''}
                 >
-                  <option value="">Все авторы</option>
-                  {authors.map((author) => (
-                    <option key={author.id} value={author.id}>
-                      {author.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex space-x-2">
-                <Button variant="primary" onClick={handleFilterClick}>Применить</Button>
-                <Button variant="secondary" onClick={handleResetFilters}>Сбросить</Button>
+                  Фильтры
+                </Button>
+                {(searchValue || hasActiveFilters) && (
+                  <Button variant="secondary" icon="close" onClick={handleResetFilters}>
+                    Сбросить
+                  </Button>
+                )}
               </div>
             </div>
+
+            {showAdvanced && (
+              <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl bg-gray-50 p-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <label className="admin-label">С даты</label>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="w-full border px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="admin-label">По дату</label>
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="w-full border px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="admin-label">Автор</label>
+                  <select
+                    value={authorId}
+                    onChange={(e) => setAuthorId(e.target.value)}
+                    className="w-full border px-3 py-2"
+                  >
+                    <option value="">Все авторы</option>
+                    {authors.map((author) => (
+                      <option key={author.id} value={author.id}>
+                        {author.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex items-end">
+                  <Button variant="primary" icon="check" onClick={handleFilterClick} className="w-full">
+                    Применить
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        {error ? (
+          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <span className="material-symbols-outlined">error</span>
+            </div>
+            <p className="text-sm font-semibold text-gray-900">Не удалось загрузить данные</p>
+            <p className="mt-1 text-sm text-gray-500">{error}</p>
+          </div>
+        ) : loading ? (
+          <div className="divide-y divide-gray-100">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="flex animate-pulse items-center gap-4 px-6 py-4">
+                <div className="h-10 w-10 rounded-lg bg-gray-100" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 w-1/3 rounded bg-gray-100" />
+                  <div className="h-3 w-1/2 rounded bg-gray-100" />
+                </div>
+                <div className="h-6 w-20 rounded-full bg-gray-100" />
+              </div>
+            ))}
           </div>
         ) : safeData.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 rounded-lg">
-            <p className="text-gray-600 text-lg mb-4">{emptyMessage}</p>
-            <p className="text-gray-500">{emptyDescription}</p>
+          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+              <span className="material-symbols-outlined">inbox</span>
+            </div>
+            <p className="text-sm font-semibold text-gray-900">{emptyMessage}</p>
+            <p className="mt-1 text-sm text-gray-500">{emptyDescription}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
+            <table className="min-w-full">
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-50/70">
                   {columns.map((column) => (
                     <th
                       key={column.key}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500"
                     >
                       {column.label}
                     </th>
                   ))}
                   {actions.length > 0 && (
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-gray-500">
                       Действия
                     </th>
                   )}
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-100">
                 {safeData.map((item, index) => (
-                  <tr key={item.id || index} className="hover:bg-gray-50 transition-colors">
+                  <tr key={item.id || index} className="align-top transition-colors hover:bg-gray-50/60">
                     {columns.map((column) => (
-                      <td key={column.key} className="px-6 py-4">
-                        {column.render ? column.render(item) : String((item as Record<string, unknown>)[column.key] ?? '')}
+                      <td key={column.key} className="px-5 py-4 text-sm text-gray-700">
+                        {column.render
+                          ? column.render(item)
+                          : String((item as Record<string, unknown>)[column.key] ?? '')}
                       </td>
                     ))}
                     {actions.length > 0 && (
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <div className="flex items-center space-x-2">
-                          {actions.map((action) => (
+                      <td className="whitespace-nowrap px-5 py-3 text-right">
+                        <div className="flex items-center justify-end gap-0.5">
+                          {actions.map((action) =>
                             action.render ? (
-                              <div key={action.key}>
-                                {action.render(item)}
-                              </div>
+                              <div key={action.key}>{action.render(item)}</div>
                             ) : (
                               <button
                                 key={action.key}
+                                type="button"
                                 onClick={() => action.onClick?.(item)}
-                                className={`p-2 rounded-lg transition-colors ${getActionVariantClasses(action.variant)} ${action.className || ''}`}
+                                className={`flex h-8 min-w-8 items-center justify-center rounded-lg px-1.5 text-sm font-medium transition-colors ${actionVariantClasses[action.variant ?? 'primary']} ${action.className || ''}`}
                                 title={action.label}
                               >
-                                {action.icon && (
-                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={action.icon} />
-                                  </svg>
+                                {action.icon ? (
+                                  isMaterialIconName(action.icon) ? (
+                                    <span className="material-symbols-outlined text-[18px]">{action.icon}</span>
+                                  ) : (
+                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={action.icon} />
+                                    </svg>
+                                  )
+                                ) : (
+                                  action.label
                                 )}
-                                {!action.icon && action.label}
                               </button>
-                            )
-                          ))}
+                            ),
+                          )}
                         </div>
                       </td>
                     )}
@@ -304,59 +325,7 @@ const DataTable = <T extends { id?: string | number | null | undefined }>({
           </div>
         )}
 
-        {pagination && pagination.last_page > 1 && (
-          <div className="flex items-center justify-between mt-6 border-t border-gray-200 pt-4">
-            <div className="text-sm text-gray-700">
-              Показано {(pagination.current_page - 1) * pagination.per_page + 1} - {Math.min(pagination.current_page * pagination.per_page, pagination.total)} из {pagination.total}
-            </div>
-            <div className="flex space-x-2">
-              <Button
-                variant="secondary"
-                onClick={() => onPageChange?.(pagination.current_page - 1)}
-                disabled={pagination.current_page === 1}
-              >
-                Назад
-              </Button>
-              <div className="flex items-center space-x-1">
-                {[...Array(pagination.last_page)].map((_, i) => {
-                  const page = i + 1;
-                  // Show current page, first, last, and pages around current
-                  if (
-                    page === 1 ||
-                    page === pagination.last_page ||
-                    (page >= pagination.current_page - 2 && page <= pagination.current_page + 2)
-                  ) {
-                    return (
-                      <button
-                        key={page}
-                        onClick={() => onPageChange?.(page)}
-                        className={`px-3 py-1 rounded-md text-sm ${pagination.current_page === page
-                          ? "bg-blue-600 text-white"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                          }`}
-                      >
-                        {page}
-                      </button>
-                    );
-                  } else if (
-                    page === pagination.current_page - 3 ||
-                    page === pagination.current_page + 3
-                  ) {
-                    return <span key={page}>...</span>;
-                  }
-                  return null;
-                })}
-              </div>
-              <Button
-                variant="secondary"
-                onClick={() => onPageChange?.(pagination.current_page + 1)}
-                disabled={pagination.current_page === pagination.last_page}
-              >
-                Вперед
-              </Button>
-            </div>
-          </div>
-        )}
+        {pagination && <TablePagination pagination={pagination} onPageChange={(page) => onPageChange?.(page)} />}
       </div>
     </div>
   );

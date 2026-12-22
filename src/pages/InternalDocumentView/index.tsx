@@ -216,7 +216,7 @@ const InternalDocumentView: FC = () => {
             onClick={() => navigate(LINKS.internalDocumentsLink)}
             className="mb-6 text-blue-600 hover:text-blue-800 font-medium flex items-center"
           >
-            ← Назад к списку документов
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span>Назад к списку документов
           </button>
 
           <article className="bg-white rounded-lg shadow-md overflow-hidden">
@@ -231,7 +231,7 @@ const InternalDocumentView: FC = () => {
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div>
                   <p className="text-sm text-gray-500">Файл</p>
-                  <p className="text-lg text-gray-900">📁 {doc.file_name}</p>
+                  <p className="text-lg text-gray-900">{doc.file_name}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Размер</p>

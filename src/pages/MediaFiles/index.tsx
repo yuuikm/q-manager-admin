@@ -11,12 +11,12 @@ const FILE_TYPE_LABELS: Record<string, string> = {
 };
 
 const FILE_TYPE_ICONS: Record<string, string> = {
-    image: '🖼️',
-    pdf: '📕',
-    word: '📘',
-    excel: '📗',
-    video: '🎬',
-    other: '📎',
+    image: 'image',
+    pdf: 'picture_as_pdf',
+    word: 'article',
+    excel: 'table_chart',
+    video: 'movie',
+    other: 'attach_file',
 };
 
 function formatBytes(bytes: number): string {
@@ -364,8 +364,8 @@ const MediaFiles: React.FC = () => {
                                                     />
                                                 </button>
                                             ) : (
-                                                <div className="w-12 h-12 rounded bg-gray-100 flex items-center justify-center text-2xl">
-                                                    {FILE_TYPE_ICONS[file.type] ?? '📎'}
+                                                <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
+                                                    <span className="material-symbols-outlined">{FILE_TYPE_ICONS[file.type] ?? 'attach_file'}</span>
                                                 </div>
                                             )}
                                         </td>
@@ -417,7 +417,7 @@ const MediaFiles: React.FC = () => {
                                                     className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-colors"
                                                     title="Открыть файл"
                                                 >
-                                                    🔗
+                                                    <span className="material-symbols-outlined text-[18px]">link</span>
                                                 </a>
                                                 <button
                                                     onClick={() => handleDeleteSingle(file)}
@@ -425,7 +425,7 @@ const MediaFiles: React.FC = () => {
                                                     className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors disabled:opacity-50"
                                                     title="Удалить файл"
                                                 >
-                                                    🗑️
+                                                    <span className="material-symbols-outlined text-[18px]">delete</span>
                                                 </button>
                                             </div>
                                         </td>
@@ -465,7 +465,7 @@ const MediaFiles: React.FC = () => {
                                     onClick={() => setPreviewFile(null)}
                                     className="text-gray-400 hover:text-gray-600 text-xl leading-none"
                                 >
-                                    ✕
+                                    <span className="material-symbols-outlined text-[18px]">close</span>
                                 </button>
                             </div>
                         </div>

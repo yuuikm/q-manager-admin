@@ -413,12 +413,12 @@ const CourseUpload: FC = () => {
 
 
   return (
-    <div className="p-6">
+    <div className="mx-auto max-w-4xl">
       {uploadStatus.type && (
         <div
-          className={`mb-4 p-4 rounded-md ${uploadStatus.type === 'success'
-            ? 'bg-green-100 text-green-800 border border-green-200'
-            : 'bg-red-100 text-red-800 border border-red-200'
+          className={`mb-4 rounded-xl px-4 py-3 text-sm font-medium ${uploadStatus.type === 'success'
+            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+            : 'bg-red-50 text-red-700 border border-red-200'
             }`}
         >
           {uploadStatus.message}

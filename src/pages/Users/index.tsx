@@ -254,7 +254,7 @@ const Users: React.FC = () => {
             className="px-2 py-1 text-sm text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
             title="Удалить пользователя"
           >
-            🗑️
+            <span className="material-symbols-outlined text-[18px]">delete</span>
           </button>
         </div>
       ),

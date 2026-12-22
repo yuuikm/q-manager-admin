@@ -91,7 +91,7 @@ const ManagerHelpCategories = () => {
                             onClick={() => navigate(LINKS.managerHelpLink)}
                             className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                         >
-                            ← Назад
+                            <span className="material-symbols-outlined text-[18px]">arrow_back</span>Назад
                         </button>
                         <button
                             onClick={openModal}

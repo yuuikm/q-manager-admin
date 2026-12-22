@@ -222,12 +222,12 @@ const DocumentList = () => {
       <div className="text-sm font-medium text-gray-900 mb-1">
         {document.title}
       </div>
-      <div className="text-sm text-gray-500 mb-2">{document.description}</div>
+      <div className="text-sm text-gray-500 mb-2 line-clamp-2 max-w-md">{document.description}</div>
       <div className="text-xs text-gray-400">
-        📁 {document.file_name} • {formatFileSize(document.file_size)}
+        <span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">attach_file</span>{document.file_name} · {formatFileSize(document.file_size)}
       </div>
       <div className="text-xs text-gray-400 mt-1">
-        💰 {document.buy_number || 0} покупок • от {document.creator?.username || 'Системы'}
+        <span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">shopping_bag</span>{document.buy_number || 0} покупок · от {document.creator?.username || 'Системы'}
       </div>
     </div>
   ), []);
@@ -241,28 +241,28 @@ const DocumentList = () => {
       </div>
       {document.subcategory && (
         <div className="text-xs text-gray-500 mt-1">
-          📂 {typeof document.subcategory === 'object' && document.subcategory !== null
+          <span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">folder</span>{typeof document.subcategory === 'object' && document.subcategory !== null
             ? (document.subcategory as { name: string }).name
             : document.subcategory}
         </div>
       )}
       {document.document_type && (
-        <div className="text-xs text-blue-600 mt-1">
-          📄 {document.document_type}
+        <div className="mt-1.5">
+          <span className="admin-badge bg-brand-50 text-brand-700">{document.document_type}</span>
         </div>
       )}
     </div>
   ), []);
 
   const renderPriceColumn = useCallback((document: ViewDocument) => (
-    <div className="text-sm font-medium text-gray-900">{document.price}₸</div>
+    <div className="whitespace-nowrap text-sm font-semibold text-gray-900">{new Intl.NumberFormat("ru-RU").format(Number(document.price))} ₸</div>
   ), []);
 
   const renderStatusColumn = useCallback((document: ViewDocument) => (
     <span
-      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${document.is_active
-        ? "bg-green-100 text-green-800"
-        : "bg-red-100 text-red-800"
+      className={`admin-badge ${document.is_active
+        ? "bg-emerald-50 text-emerald-700"
+        : "bg-gray-100 text-gray-500"
         }`}
     >
       {document.is_active ? "Активен" : "Неактивен"}

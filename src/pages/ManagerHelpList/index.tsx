@@ -148,11 +148,12 @@ const ManagerHelpList: FC = () => {
         }
     }, []);
 
-    const handleEditHelpAction = useCallback((helpItem: ManagerHelp) => {
+    const handleEditHelpAction = useCallback(async (helpItem: ManagerHelp) => {
+        const helpData = await managerHelpAPI.getHelp(helpItem.id).catch(() => helpItem);
         navigate(LINKS.managerHelpUploadLink, {
             state: {
                 editMode: true,
-                helpData: helpItem
+                helpData
             }
         });
     }, [navigate]);
@@ -193,8 +194,8 @@ const ManagerHelpList: FC = () => {
     const renderHelpColumn = useCallback((item: ManagerHelp) => (
         <div className="flex flex-col">
             <div className="text-sm font-medium text-gray-900">{item.title}</div>
-            {item.description && (
-                <div className="text-sm text-gray-500 truncate max-w-xs">{item.description}</div>
+            {(item.excerpt || item.description) && (
+                <div className="text-sm text-gray-500 truncate max-w-xs">{item.excerpt || item.description}</div>
             )}
         </div>
     ), []);
@@ -209,12 +210,12 @@ const ManagerHelpList: FC = () => {
         <div className="flex flex-col gap-1">
             {item.file_path && (
                 <div className="text-xs text-blue-600 flex items-center gap-1">
-                    📄 {item.file_name}
+                    <span className="material-symbols-outlined text-[15px]">attach_file</span>{item.file_name}
                 </div>
             )}
             {item.youtube_url && (
                 <div className="text-xs text-red-600 flex items-center gap-1">
-                    🎬 YouTube Видео
+                    <span className="material-symbols-outlined text-[15px]">smart_display</span>YouTube видео
                 </div>
             )}
             {!item.file_path && !item.youtube_url && (

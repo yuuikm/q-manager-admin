@@ -158,14 +158,14 @@ const SliderList: React.FC = () => {
                         className="p-1 text-blue-600 hover:text-blue-800"
                         title="Редактировать"
                     >
-                        ✏️
+                        <span className="material-symbols-outlined text-[18px]">edit</span>
                     </button>
                     <button
                         onClick={() => handleDeleteSlider(slider.id)}
                         className="p-1 text-red-600 hover:text-red-800"
                         title="Удалить"
                     >
-                        🗑️
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
                     </button>
                 </div>
             ),

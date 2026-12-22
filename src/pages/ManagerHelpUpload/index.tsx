@@ -95,9 +95,9 @@ const ManagerHelpUpload: FC = () => {
     };
 
     return (
-        <div className="p-6">
+        <div className="mx-auto max-w-4xl">
             {status.type && (
-                <div className={`mb-4 p-4 rounded-md ${status.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                <div className={`mb-4 rounded-xl px-4 py-3 text-sm font-medium ${status.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'
                     }`}>
                     {status.message}
                 </div>

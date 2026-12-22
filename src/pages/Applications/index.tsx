@@ -1,6 +1,7 @@
 import { type FC, useState, useEffect } from 'react';
 import { applicationsAPI, type Application } from 'api/applications';
 import ErrorBoundary from 'components/ErrorBoundary';
+import TablePagination, { type PaginationData } from 'components/shared/TablePagination';
 
 const ApplicationsContent: FC = () => {
   const [applications, setApplications] = useState<Application[]>([]);
@@ -10,17 +11,27 @@ const ApplicationsContent: FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<string>('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
 
-  const loadApplications = async () => {
+  const loadApplications = async (targetPage = page) => {
     try {
       setLoading(true);
       setError(null);
       const data = await applicationsAPI.getApplications({
         payment_status: statusFilter,
         type: typeFilter,
-        search: search,
+        search: search.trim(),
+        page: targetPage,
+        per_page: 20,
       });
-      setApplications(data.applications);
+      setApplications(data.data);
+      setPagination({
+        current_page: data.current_page,
+        last_page: data.last_page,
+        per_page: data.per_page,
+        total: data.total,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка загрузки заявок');
     } finally {
@@ -29,13 +40,16 @@ const ApplicationsContent: FC = () => {
   };
 
   useEffect(() => {
-    loadApplications();
-  }, [statusFilter, typeFilter]);
+    loadApplications(page);
+  }, [statusFilter, typeFilter, page]);
+
+  useEffect(() => setPage(1), [statusFilter, typeFilter]);
+
+  const submitSearch = () => (page === 1 ? loadApplications(1) : setPage(1));
 
   const handleStatusChange = async (app: Application, newStatus: string) => {
     try {
       await applicationsAPI.updateStatus(app.type, app.id, newStatus);
-      // Reload to ensure list is updated
       loadApplications();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Ошибка обновления статуса');
@@ -55,7 +69,7 @@ const ApplicationsContent: FC = () => {
             placeholder="Поиск по имени, email, телефону..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && loadApplications()}
+            onKeyDown={(e) => e.key === 'Enter' && submitSearch()}
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
@@ -67,7 +81,6 @@ const ApplicationsContent: FC = () => {
           <option value="">Все типы</option>
           <option value="course">Курсы</option>
           <option value="document">Документы</option>
-          <option value="lead">Вопросы / Лиды из чата</option>
         </select>
         <select
           value={statusFilter}
@@ -80,7 +93,7 @@ const ApplicationsContent: FC = () => {
           <option value="paid">Оплачено</option>
         </select>
         <button
-          onClick={loadApplications}
+          onClick={submitSearch}
           className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
         >
           Найти
@@ -125,8 +138,10 @@ const ApplicationsContent: FC = () => {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center">
-                          <span className="text-xl mr-2">
-                            {app.type === 'course' ? '🎓' : app.type === 'lead' ? '🎯' : '📄'}
+                          <span className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
+                            <span className="material-symbols-outlined text-[20px]">
+                              {app.type === 'course' ? 'school' : app.type === 'lead' ? 'contact_phone' : 'description'}
+                            </span>
                           </span>
                           <div>
                             <p className="text-sm font-medium text-gray-900 line-clamp-2">{app.item_title}</p>
@@ -164,10 +179,10 @@ const ApplicationsContent: FC = () => {
                             onChange={(e) => handleStatusChange(app, e.target.value)}
                             className="text-sm font-medium rounded-full px-3 py-1 border-0 ring-1 ring-inset bg-amber-50 text-amber-900 ring-amber-600/20 focus:ring-2 focus:ring-blue-600 cursor-pointer"
                           >
-                            <option value="new">🟡 Новый</option>
-                            <option value="in_progress">🔵 В обработке</option>
-                            <option value="contacted">🟣 Связались</option>
-                            <option value="closed">🟢 Закрыт</option>
+                            <option value="new">Новый</option>
+                            <option value="in_progress">В обработке</option>
+                            <option value="contacted">Связались</option>
+                            <option value="closed">Закрыт</option>
                           </select>
                         ) : (
                           <select
@@ -191,6 +206,7 @@ const ApplicationsContent: FC = () => {
               </tbody>
             </table>
           </div>
+          {pagination && <TablePagination pagination={pagination} onPageChange={setPage} />}
         </div>
       )}
     </div>

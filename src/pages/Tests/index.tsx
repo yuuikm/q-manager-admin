@@ -656,9 +656,9 @@ const Tests = () => {
 
   const renderSettingsColumn = useCallback((test: Test) => (
     <div className="space-y-1">
-      <div>⏱️ {test.time_limit_minutes} мин</div>
-      <div>🎯 {test.passing_score}% проходной</div>
-      <div>🔄 {test.max_attempts} попыток</div>
+      <div><span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">timer</span>{test.time_limit_minutes} мин</div>
+      <div><span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">flag</span>{test.passing_score}% проходной</div>
+      <div><span className="material-symbols-outlined mr-1 align-[-3px] text-[15px] text-gray-400">replay</span>{test.max_attempts} попыток</div>
     </div>
   ), []);
 
@@ -1289,7 +1289,7 @@ const Tests = () => {
                                   <span className={`text-sm flex-1 ${option === question.correct_answer ? 'text-green-600 font-semibold' : 'text-gray-700'
                                     }`}>
                                     {option}
-                                    {option === question.correct_answer && ' ✓'}
+                                    {option === question.correct_answer && <span className="material-symbols-outlined ml-1 align-[-3px] text-[16px] text-emerald-600">check</span>}
                                   </span>
                                 </label>
                               ))}
